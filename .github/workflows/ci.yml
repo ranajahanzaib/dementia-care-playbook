@@ -1,33 +1,53 @@
-name: CI
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-
+name: Check
+on: [push, pull_request]
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
-
+    services:
+      postgres:
+        image: postgres
+        env:
+          POSTGRES_USER: carecircle
+          POSTGRES_PASSWORD: carecircle
+          POSTGRES_DB: carecircle
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U carecircle"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://carecircle:carecircle@localhost:5432/carecircle
+      BETTER_AUTH_URL: http://localhost:3218
+      TEST_ORIGIN: http://localhost:3218
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 20
-
-      # Uncomment and adjust the steps below to match your project's setup
-
-      # - name: Install dependencies
-      #   run: npm ci
-
-      # - name: Lint
-      #   run: npm run lint
-
-      # - name: Run tests
-      #   run: npm test
-
-      # - name: Build
-      #   run: npm run build
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Generate test authentication secret
+        run: echo "BETTER_AUTH_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - run: python3 scripts/check-secrets.py
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --audit-level high
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm db:migrate
+      - run: pnpm db:seed
+      - run: pnpm build
+      - run: |
+          BETTER_AUTH_URL=http://localhost:3217 pnpm start --port 3217 > /tmp/carecircle-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl --fail http://localhost:3217/api/health; then break; fi
+            sleep 1
+          done
+          curl --fail http://localhost:3217/api/health
+          TEST_ORIGIN=http://localhost:3217 pnpm test:integration
+      - run: pnpm exec playwright install --with-deps chromium webkit
+      - run: pnpm e2e

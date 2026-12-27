@@ -85,3 +85,16 @@ __pycache__/
 htmlcov/
 
 PLAN.md
+
+test-results/
+playwright-report/
+
+# Private configuration and credentials
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.kdbx
