@@ -1,0 +1,1 @@
+ALTER TABLE "care_shifts" ADD COLUMN "confirmation" text DEFAULT 'confirmed' NOT NULL;
