@@ -1,10 +1,15 @@
-Fixes #<issue_number_goes_here>
+## Summary
 
-> It's a good idea to open an issue first for discussion.
+Describe the change and its purpose.
 
-**Description**
-A brief summary of what this PR does and why.
+## Verification
 
-- [ ] Tests pass
-- [ ] README updated if needed
-- [ ] No breaking changes (or described below)
+List the checks performed and any relevant results. Use fictional data in screenshots.
+
+## Related issues
+
+Link related issues when applicable.
+
+- [ ] Tests cover the change where appropriate
+- [ ] Documentation is updated where needed
+- [ ] Breaking changes are described above, if applicable

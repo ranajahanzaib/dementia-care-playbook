@@ -1,55 +1,86 @@
-# Project Title
+# CareCircle Playbook
 
-[![GitHub license](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE) [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen.svg)](./CONTRIBUTING.md)
+CareCircle Playbook is a web application for families coordinating dementia care. It brings guided educational support, a shared playbook, episode journals and care schedules into one workspace.
 
-One-line description of what this project does and who it's for.
+![CareCircle fictional care overview showing guided support and today’s care](docs/screenshots/overview.png)
 
 ## Features
 
-- Feature one
-- Feature two
-- Feature three
+- A safety-first, four-question support workflow with deterministic strategy matching.
+- A shared playbook, episode journal and descriptive insights.
+- Care circles with role-based access, invitations, scheduling and handovers.
+- Printable care summaries and time-limited sharing.
 
-## Getting Started
+The screenshots use the fictional demo, which stores changes in the browser. Private circles use PostgreSQL and authenticated, membership-scoped APIs.
 
-### Prerequisites
+## Screenshots
 
-List anything the user needs to have installed before they can use this project.
+| Care coordination                                   | Guided support                                        |
+| --------------------------------------------------- | ----------------------------------------------------- |
+| [Dashboard](docs/screenshots/dashboard.png)         | [Guided support](docs/screenshots/guided-support.png) |
+| [Care playbook](docs/screenshots/care-playbook.png) | [Recorded insights](docs/screenshots/insights.png)    |
 
-### Installation
+## Local setup
 
-```bash
-# Clone the repository
-git clone https://github.com/username/repo-name.git
-cd repo-name
+Install the Node version in .nvmrc and the pnpm version declared in package.json.
 
-# Install dependencies
-# add your install command here
+```sh
+pnpm install --frozen-lockfile
+cp .env.example .env.local
+openssl rand -hex 32
 ```
 
-### Usage
+Set BETTER_AUTH_SECRET in .env.local to the generated value before continuing.
 
-```bash
-# Add your run command here
+```sh
+docker compose up -d --wait
+pnpm db:migrate
+pnpm db:seed
+pnpm dev
 ```
+
+Open http://localhost:3000. Compose starts PostgreSQL and Mailpit. Open http://localhost:8025 to read local verification messages. Database commands read .env.local. An exported DATABASE_URL takes precedence.
+
+SMTP_URL and EMAIL_FROM enable verification and account recovery. Without SMTP, local accounts can sign in without verification, but invitation acceptance requires a verified email. Configure SMTP for production. Never use the example credentials or secret in a deployed environment.
+
+## Workspaces
+
+Create an account from Settings. The setup flow covers the care profile, invitations, scheduling and playbook. Circle owners can manage membership and sharing. Coordinators can manage schedules and playbook revisions. Viewers have read access. Invitation tokens expire after seven days and are bound to the verified email address.
+
+The demo contains fictional observations. Seeded strategies remain drafts until a qualified reviewer approves a version. Real workspaces receive an uncertainty message if no eligible published strategy exists.
+
+## Technical overview
+
+Next.js and React serve the interface and API routes. Drizzle and PostgreSQL store private records, Better Auth manages sessions, and TanStack Query handles client requests. Recharts renders descriptive charts. See [architecture](ARCHITECTURE.md) and the [data model](docs/data-model.md).
+
+CareCircle provides educational support and has no established clinical validation. Qualified professional review is required before publishing guidance.
+
+## Checks
+
+```sh
+python3 scripts/check-secrets.py --working-tree
+pnpm audit
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm exec playwright install
+pnpm e2e
+```
+
+For database integration tests, use a disposable migrated and seeded database. Start the production server with BETTER_AUTH_URL matching TEST_ORIGIN, then run `pnpm test:integration` with DATABASE_URL and TEST_ORIGIN set. These tests create test accounts and circles.
+
+## Reproduce screenshots
+
+With the application running locally and Playwright Chromium installed, run `node scripts/capture-showcase.mjs`. Set `SHOWCASE_URL` to use a different local port. The script opens a fresh browser context and captures only the fictional demo.
+
+## Deployment
+
+See [deployment](docs/deployment.md), [content governance](docs/content-governance.md) and [security](SECURITY.md). Professional review and deployment security review remain necessary before using real care records.
 
 ## Contributing
 
-We'd love to accept your patches and contributions to this project. There are just a few guidelines you need to follow.
-
-### [Code of Conduct](./CODE_OF_CONDUCT.md)
-
-This project follows the [Contributor Covenant](https://www.contributor-covenant.org/) as its Code of Conduct, and we expect all project participants to adhere to it. Kindly read the [full guide](./CODE_OF_CONDUCT.md) to understand what actions will not be tolerated.
-
-### [Contributing Guide](./CONTRIBUTING.md)
-
-Read our [contributing guide](./CONTRIBUTING.md) to learn about our development process, how to propose bug fixes and improvements, and how to build and test your changes to the project.
-
-### Issues
-
-Feel free to submit issues and enhancement requests. Use the template provided when creating an issue to ensure your request is clear and actionable.
-
-See the open issues for a complete list of proposed features (and known issues).
+See [contributing](CONTRIBUTING.md), the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License & Custom Work
 
@@ -61,4 +92,4 @@ See the open issues for a complete list of proposed features (and known issues).
 
 **Author:** Rana Jahanzaib
 
-**Need this built for your stack?** Email me what you're working on: work@withrana.com
+**Need this built for your stack?** Email me what you’re working on: work@withrana.com

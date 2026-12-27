@@ -1,9 +1,5 @@
-# Security Policy
+# Security policy
 
-## Reporting a Vulnerability
+Report suspected vulnerabilities privately through [GitHub Security Advisories](https://github.com/ranajahanzaib/dementia-care-playbook/security/advisories/new). Include the affected version, impact and reproduction steps using fictional data. Do not include personal care information or credentials.
 
-Please do not report security vulnerabilities through public GitHub issues.
-
-Instead, report them via GitHub's private [Security Advisories](../../security/advisories/new) feature. Include as much detail as possible: a description of the issue, steps to reproduce, and potential impact.
-
-You can expect an acknowledgment within 48 hours and a resolution timeline once the issue is confirmed.
+See the [security policy](../SECURITY.md) for deployment guidance.
